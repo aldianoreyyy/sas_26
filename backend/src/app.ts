@@ -3,16 +3,25 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { testConnection } from './config/database';
+import { getKatalog } from './controllers/equipmentController';
 import authRoutes from './routes/authRoutes';
 import equipmentRoutes from './routes/equipmentRoutes';
 import categoryRoutes from './routes/categoryRoutes';
 import rentalRoutes from './routes/rentalRoutes';
 import paymentRoutes from './routes/paymentRoutes';
+import adminUserRoutes from './routes/adminUserRoutes';
+import returnRoutes from './routes/returnRoutes';
 
 dotenv.config();
 
 const app: Application = express();
-const PORT = process.env.PORT || 3000;
+const portSetting = process.env.PORT?.trim() || '3000';
+const PORT = Number(portSetting);
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  throw new Error(
+    `PORT must be an integer between 1 and 65535; received "${portSetting}"`
+  );
+}
 
 // Middleware
 app.use(cors({
@@ -31,6 +40,10 @@ app.use('/api/image', express.static('assets/images/equipment', {
     res.set('Cache-Control', 'public, max-age=86400');
   }
 }));
+app.use(
+  '/uploads/equipment',
+  express.static(path.join(__dirname, '../uploads/equipment'))
+);
 
 // Serve preview images
 app.use('/api/preview', express.static('assets/images/preview', {
@@ -60,9 +73,11 @@ app.get('/api/image-proxy', async (req: Request, res: Response) => {
       return res.status(400).json({ error: 'URL parameter required' });
     }
 
-    const fetch = (await import('node-fetch')).default;
     const response = await fetch(imageUrl);
-    const buffer = await response.buffer();
+    if (!response.ok) {
+      return res.status(response.status).json({ error: 'Failed to fetch image' });
+    }
+    const buffer = Buffer.from(await response.arrayBuffer());
     
     res.set('Content-Type', response.headers.get('content-type') || 'image/jpeg');
     res.set('Cache-Control', 'public, max-age=86400');
@@ -88,7 +103,9 @@ app.use('/api/equipment', equipmentRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/rentals', rentalRoutes);
 app.use('/api/payments', paymentRoutes);
-
+app.use('/api/users', adminUserRoutes);
+app.use('/api/returns', returnRoutes);
+app.get('/api/katalog', getKatalog);
 // 404 Handler
 app.use((req: Request, res: Response) => {
   res.status(404).json({
@@ -120,6 +137,7 @@ const startServer = async () => {
   
   app.listen(PORT, () => {
     console.log(`🚀 Server berjalan di http://localhost:${PORT}`);
+    console.log(`🌐 API tersedia di http://localhost:${PORT}/api`);
     console.log(`📝 Environment: ${process.env.NODE_ENV || 'development'}`);
     console.log(`\n💡 Jika mau test API, pastikan MySQL sudah running!`);
   });

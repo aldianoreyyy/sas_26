@@ -2,6 +2,41 @@ import { Request, Response } from 'express';
 import pool from '../config/database';
 import { successResponse, errorResponse } from '../utils/responseHandler';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { AuthRequest } from '../types';
+
+export const getRentalDetails = async (req: AuthRequest, res: Response) => {
+  try {
+    const rentalId = Number(req.query.rental_id);
+    if (!Number.isInteger(rentalId) || rentalId <= 0) {
+      return errorResponse(res, 'ID rental tidak valid', null, 400);
+    }
+
+    if (!req.user) {
+      return errorResponse(res, 'User tidak terautentikasi', null, 401);
+    }
+
+    const ownerFilter = req.user.role === 'admin' ? '' : ' AND r.user_id = ?';
+    const parameters: number[] = [rentalId];
+    if (req.user.role !== 'admin') {
+      parameters.push(req.user.id);
+    }
+
+    const [details] = await pool.query<RowDataPacket[]>(
+      `SELECT rd.*, e.nama_alat, e.gambar AS gambar_alat
+       FROM rental_details rd
+       JOIN rentals r ON r.id = rd.rental_id
+       LEFT JOIN equipment e ON e.id = rd.equipment_id
+       WHERE rd.rental_id = ?${ownerFilter}
+       ORDER BY rd.id`,
+      parameters
+    );
+
+    return successResponse(res, 'Detail rental berhasil diambil', details);
+  } catch (error) {
+    console.error('Get rental details error:', error);
+    return errorResponse(res, 'Gagal mengambil detail rental', null, 500);
+  }
+};
 
 // Get user's rentals
 export const getUserRentals = async (req: Request, res: Response) => {
@@ -155,7 +190,18 @@ export const getAllRentals = async (req: Request, res: Response) => {
 export const updateRentalStatus = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { status } = req.body;
+    const status = req.body.status ?? req.body.status_pesanan;
+    const authRequest = req as AuthRequest;
+    if (!authRequest.user) {
+      return errorResponse(res, 'User tidak terautentikasi', null, 401);
+    }
+
+    if (
+      authRequest.user.role !== 'admin' &&
+      status !== 'dibatalkan'
+    ) {
+      return errorResponse(res, 'Akses ditolak', null, 403);
+    }
 
     const validStatus = [
       'menunggu_pembayaran',
@@ -171,15 +217,33 @@ export const updateRentalStatus = async (req: Request, res: Response) => {
       return errorResponse(res, 'Status tidak valid', null, 400);
     }
 
-    await pool.query(
-      'UPDATE rentals SET status_pesanan = ? WHERE id = ?',
-      [status, id]
+    const parameters: Array<string | number> = [status, id];
+    const ownerFilter =
+      authRequest.user.role === 'admin' ? '' : ' AND user_id = ?';
+    if (authRequest.user.role !== 'admin') {
+      parameters.push(authRequest.user.id);
+    }
+
+    await pool.query<ResultSetHeader>(
+      `UPDATE rentals SET status_pesanan = ? WHERE id = ?${ownerFilter}`,
+      parameters
     );
 
+    const rentalLookup =
+      authRequest.user.role === 'admin'
+        ? { query: 'SELECT * FROM rentals WHERE id = ?', parameters: [id] }
+        : {
+            query: 'SELECT * FROM rentals WHERE id = ? AND user_id = ?',
+            parameters: [id, authRequest.user.id],
+          };
     const [updatedRental] = await pool.query<RowDataPacket[]>(
-      'SELECT * FROM rentals WHERE id = ?',
-      [id]
+      rentalLookup.query,
+      rentalLookup.parameters
     );
+
+    if (updatedRental.length === 0) {
+      return errorResponse(res, 'Rental tidak ditemukan', null, 404);
+    }
 
     return successResponse(res, 'Status rental berhasil diupdate', updatedRental[0]);
   } catch (error) {

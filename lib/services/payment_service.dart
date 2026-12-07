@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 import '../config/api_config.dart';
 import '../models/payment_model.dart';
 import 'api_service.dart';
@@ -10,7 +10,7 @@ class PaymentService {
   Future<Payment> createPayment({
     required int rentalId,
     required String metodePembayaran,
-    required File buktiPembayaran,
+    required XFile buktiPembayaran,
   }) async {
     try {
       final response = await _apiService.postMultipart(

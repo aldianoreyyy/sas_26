@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import pool from '../config/database';
 import { successResponse, errorResponse } from '../utils/responseHandler';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { getTableColumns } from '../utils/databaseSchema';
 
 // Get all categories
 export const getAllCategories = async (req: Request, res: Response) => {
@@ -42,10 +43,22 @@ export const getCategoryById = async (req: Request, res: Response) => {
 export const createCategory = async (req: Request, res: Response) => {
   try {
     const { nama_kategori, deskripsi } = req.body;
+    if (typeof nama_kategori !== 'string' || !nama_kategori.trim()) {
+      return errorResponse(res, 'Nama kategori wajib diisi', null, 400);
+    }
+
+    const categoryColumns = await getTableColumns('categories');
+    const insertFields: Array<{ column: string; value: string | null }> = [
+      { column: 'nama_kategori', value: nama_kategori.trim() },
+    ];
+    if (categoryColumns.has('deskripsi')) {
+      insertFields.push({ column: 'deskripsi', value: deskripsi || null });
+    }
 
     const [result] = await pool.query<ResultSetHeader>(
-      'INSERT INTO categories (nama_kategori, deskripsi) VALUES (?, ?)',
-      [nama_kategori, deskripsi || null]
+      `INSERT INTO categories (${insertFields.map(({ column }) => column).join(', ')})
+       VALUES (${insertFields.map(() => '?').join(', ')})`,
+      insertFields.map(({ value }) => value)
     );
 
     const [newCategory] = await pool.query<RowDataPacket[]>(
@@ -65,16 +78,31 @@ export const updateCategory = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const { nama_kategori, deskripsi } = req.body;
+    if (typeof nama_kategori !== 'string' || !nama_kategori.trim()) {
+      return errorResponse(res, 'Nama kategori wajib diisi', null, 400);
+    }
+
+    const categoryColumns = await getTableColumns('categories');
+    const updates: Array<{ column: string; value: string | null }> = [
+      { column: 'nama_kategori', value: nama_kategori.trim() },
+    ];
+    if (categoryColumns.has('deskripsi')) {
+      updates.push({ column: 'deskripsi', value: deskripsi || null });
+    }
 
     await pool.query(
-      'UPDATE categories SET nama_kategori = ?, deskripsi = ? WHERE id = ?',
-      [nama_kategori, deskripsi || null, id]
+      `UPDATE categories SET ${updates.map(({ column }) => `${column} = ?`).join(', ')} WHERE id = ?`,
+      [...updates.map(({ value }) => value), id]
     );
 
     const [updatedCategory] = await pool.query<RowDataPacket[]>(
       'SELECT * FROM categories WHERE id = ?',
       [id]
     );
+
+    if (updatedCategory.length === 0) {
+      return errorResponse(res, 'Kategori tidak ditemukan', null, 404);
+    }
 
     return successResponse(res, 'Kategori berhasil diupdate', updatedCategory[0]);
   } catch (error) {
@@ -88,7 +116,14 @@ export const deleteCategory = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
-    await pool.query('DELETE FROM categories WHERE id = ?', [id]);
+    const [result] = await pool.query<ResultSetHeader>(
+      'DELETE FROM categories WHERE id = ?',
+      [id]
+    );
+
+    if (result.affectedRows === 0) {
+      return errorResponse(res, 'Kategori tidak ditemukan', null, 404);
+    }
 
     return successResponse(res, 'Kategori berhasil dihapus', null);
   } catch (error) {

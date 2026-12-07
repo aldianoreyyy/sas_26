@@ -6,12 +6,14 @@ import {
   updateCategory,
   deleteCategory,
 } from '../controllers/categoryController';
+import { getKatalog } from '../controllers/equipmentController';
 import { authenticate, authorizeAdmin } from '../middleware/authMiddleware';
 
 const router = Router();
 
 // Public routes
 router.get('/', getAllCategories);
+router.get('/katalog', getKatalog);
 router.get('/:id', getCategoryById);
 
 // Admin only routes

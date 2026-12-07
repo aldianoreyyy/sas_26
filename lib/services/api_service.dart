@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -42,7 +42,7 @@ class ApiService {
       );
 
       return _handleResponse(response);
-    } on SocketException {
+    } on http.ClientException {
       throw Exception('Tidak ada koneksi internet');
     } catch (e) {
       throw Exception('Terjadi kesalahan: $e');
@@ -74,7 +74,7 @@ class ApiService {
       );
 
       return _handleResponse(response);
-    } on SocketException {
+    } on http.ClientException {
       throw Exception('Tidak ada koneksi internet');
     } catch (e) {
       throw Exception('Terjadi kesalahan: $e');
@@ -106,7 +106,7 @@ class ApiService {
       );
 
       return _handleResponse(response);
-    } on SocketException {
+    } on http.ClientException {
       throw Exception('Tidak ada koneksi internet');
     } catch (e) {
       throw Exception('Terjadi kesalahan: $e');
@@ -136,7 +136,7 @@ class ApiService {
       );
 
       return _handleResponse(response);
-    } on SocketException {
+    } on http.ClientException {
       throw Exception('Tidak ada koneksi internet');
     } catch (e) {
       throw Exception('Terjadi kesalahan: $e');
@@ -147,7 +147,7 @@ class ApiService {
   Future<Map<String, dynamic>> postMultipart(
     String url,
     Map<String, String> fields,
-    File? file, {
+    XFile? file, {
     String fileField = 'image',
     bool useAuth = true,
   }) async {
@@ -167,7 +167,11 @@ class ApiService {
       // Add file if exists
       if (file != null) {
         request.files.add(
-          await http.MultipartFile.fromPath(fileField, file.path),
+          http.MultipartFile.fromBytes(
+            fileField,
+            await file.readAsBytes(),
+            filename: file.name,
+          ),
         );
       }
 
@@ -175,7 +179,7 @@ class ApiService {
       final response = await http.Response.fromStream(streamedResponse);
 
       return _handleResponse(response);
-    } on SocketException {
+    } on http.ClientException {
       throw Exception('Tidak ada koneksi internet');
     } catch (e) {
       throw Exception('Terjadi kesalahan: $e');
@@ -186,7 +190,7 @@ class ApiService {
   Future<Map<String, dynamic>> putMultipart(
     String url,
     Map<String, String> fields,
-    File? file, {
+    XFile? file, {
     String fileField = 'image',
     bool useAuth = true,
   }) async {
@@ -206,7 +210,11 @@ class ApiService {
       // Add file if exists
       if (file != null) {
         request.files.add(
-          await http.MultipartFile.fromPath(fileField, file.path),
+          http.MultipartFile.fromBytes(
+            fileField,
+            await file.readAsBytes(),
+            filename: file.name,
+          ),
         );
       }
 
@@ -214,7 +222,7 @@ class ApiService {
       final response = await http.Response.fromStream(streamedResponse);
 
       return _handleResponse(response);
-    } on SocketException {
+    } on http.ClientException {
       throw Exception('Tidak ada koneksi internet');
     } catch (e) {
       throw Exception('Terjadi kesalahan: $e');

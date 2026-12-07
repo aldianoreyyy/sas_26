@@ -2,11 +2,17 @@ import { Request, Response } from 'express';
 import pool from '../config/database';
 import { successResponse, errorResponse } from '../utils/responseHandler';
 import { RowDataPacket, ResultSetHeader } from 'mysql2';
+import { getTableColumns } from '../utils/databaseSchema';
+import path from 'path';
+import { AuthRequest } from '../types';
 
 // Create payment
 export const createPayment = async (req: Request, res: Response) => {
   try {
-    const { rental_id, metode_pembayaran, bukti_pembayaran } = req.body;
+    const { rental_id, metode_pembayaran } = req.body;
+    const bukti_pembayaran = req.file
+      ? req.file.filename
+      : req.body.bukti_pembayaran;
 
     if (!rental_id || !metode_pembayaran) {
       return errorResponse(res, 'Data tidak lengkap', null, 400);
@@ -39,11 +45,53 @@ export const createPayment = async (req: Request, res: Response) => {
       'SELECT * FROM payments WHERE id = ?',
       [result.insertId]
     );
+    if (req.file) {
+      newPayment[0].bukti_pembayaran = `/api/payments/${result.insertId}/proof`;
+    }
 
     return successResponse(res, 'Payment berhasil dibuat', newPayment[0], 201);
   } catch (error) {
     console.error('Create payment error:', error);
     return errorResponse(res, 'Gagal membuat payment', null, 500);
+  }
+};
+
+export const getPaymentProof = async (req: Request, res: Response) => {
+  try {
+    const authRequest = req as AuthRequest;
+    if (!authRequest.user) {
+      return errorResponse(res, 'User tidak terautentikasi', null, 401);
+    }
+
+    const [payments] = await pool.query<RowDataPacket[]>(
+      `SELECT p.bukti_pembayaran, r.user_id
+       FROM payments p
+       JOIN rentals r ON p.rental_id = r.id
+       WHERE p.id = ?`,
+      [req.params.id]
+    );
+    if (
+      payments.length === 0 ||
+      (authRequest.user.role !== 'admin' &&
+        payments[0].user_id !== authRequest.user.id)
+    ) {
+      return errorResponse(res, 'Bukti pembayaran tidak ditemukan', null, 404);
+    }
+
+    const filename = path.basename(String(payments[0].bukti_pembayaran || ''));
+    if (!filename) {
+      return errorResponse(res, 'Bukti pembayaran tidak ditemukan', null, 404);
+    }
+
+    const proofPath = path.resolve(__dirname, '../../uploads/payments', filename);
+    return res.sendFile(proofPath, (error) => {
+      if (error && !res.headersSent) {
+        errorResponse(res, 'Bukti pembayaran tidak ditemukan', null, 404);
+      }
+    });
+  } catch (error) {
+    console.error('Get payment proof error:', error);
+    return errorResponse(res, 'Gagal mengambil bukti pembayaran', null, 500);
   }
 };
 
@@ -53,8 +101,10 @@ export const getPaymentByRentalId = async (req: Request, res: Response) => {
     const { rentalId } = req.params;
 
     const [payments] = await pool.query<RowDataPacket[]>(
-      'SELECT * FROM payments WHERE rental_id = ?',
-      [rentalId]
+      `SELECT p.* FROM payments p
+       JOIN rentals r ON p.rental_id = r.id
+       WHERE p.rental_id = ? AND (r.user_id = ? OR ? = 'admin')`,
+      [rentalId, (req as any).user.id, (req as any).user.role]
     );
 
     if (payments.length === 0) {
@@ -71,12 +121,16 @@ export const getPaymentByRentalId = async (req: Request, res: Response) => {
 // Get all payments (Admin)
 export const getAllPayments = async (req: Request, res: Response) => {
   try {
+    const paymentColumns = await getTableColumns('payments');
+    const orderColumn = paymentColumns.has('created_at')
+      ? 'p.created_at'
+      : 'p.tanggal_pembayaran';
     const [payments] = await pool.query<RowDataPacket[]>(`
       SELECT p.*, r.id as rental_id, r.total_harga, u.nama as user_name
       FROM payments p
       JOIN rentals r ON p.rental_id = r.id
       JOIN users u ON r.user_id = u.id
-      ORDER BY p.created_at DESC
+      ORDER BY ${orderColumn} DESC
     `);
 
     return successResponse(res, 'Data payment berhasil diambil', payments);
@@ -90,20 +144,43 @@ export const getAllPayments = async (req: Request, res: Response) => {
 export const verifyPayment = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const { status, catatan } = req.body;
+    const status = req.body.status ?? req.body.status_pembayaran;
+    const { catatan } = req.body;
     const adminId = (req as any).user.id;
 
     if (!['disetujui', 'ditolak'].includes(status)) {
       return errorResponse(res, 'Status tidak valid', null, 400);
     }
 
-    // Update payment
-    await pool.query(
-      `UPDATE payments 
-       SET status_pembayaran = ?, verified_at = NOW(), verified_by = ?, catatan = ?
-       WHERE id = ?`,
-      [status, adminId, catatan || '', id]
+    const paymentColumns = await getTableColumns('payments');
+    const assignments = ['status_pembayaran = ?'];
+    const values: Array<string | number> = [status];
+    if (paymentColumns.has('verified_at')) {
+      assignments.push('verified_at = NOW()');
+    }
+    if (paymentColumns.has('verified_by')) {
+      assignments.push('verified_by = ?');
+      values.push(adminId);
+    }
+    if (paymentColumns.has('catatan')) {
+      assignments.push('catatan = ?');
+      values.push(catatan || '');
+    }
+    values.push(Number(id));
+    const [result] = await pool.query<ResultSetHeader>(
+      `UPDATE payments SET ${assignments.join(', ')} WHERE id = ?`,
+      values
     );
+
+    if (result.affectedRows === 0) {
+      const [existingPayment] = await pool.query<RowDataPacket[]>(
+        'SELECT id FROM payments WHERE id = ?',
+        [id]
+      );
+      if (existingPayment.length === 0) {
+        return errorResponse(res, 'Pembayaran tidak ditemukan', null, 404);
+      }
+    }
 
     // Get payment details
     const [payments] = await pool.query<RowDataPacket[]>(

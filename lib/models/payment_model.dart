@@ -8,6 +8,8 @@ class Payment {
   final DateTime? verifiedAt;
   final int? verifiedBy;
   final String? catatan;
+  final String? userName;
+  final double? totalHarga;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -21,6 +23,8 @@ class Payment {
     this.verifiedAt,
     this.verifiedBy,
     this.catatan,
+    this.userName,
+    this.totalHarga,
     this.createdAt,
     this.updatedAt,
   });
@@ -33,17 +37,21 @@ class Payment {
       buktiPembayaran: json['bukti_pembayaran'],
       statusPembayaran: json['status_pembayaran'] ?? 'menunggu',
       tanggalPembayaran: DateTime.parse(json['tanggal_pembayaran']),
-      verifiedAt: json['verified_at'] != null 
-        ? DateTime.parse(json['verified_at']) 
-        : null,
+      verifiedAt: json['verified_at'] != null
+          ? DateTime.parse(json['verified_at'])
+          : null,
       verifiedBy: json['verified_by'],
       catatan: json['catatan'],
-      createdAt: json['created_at'] != null 
-        ? DateTime.parse(json['created_at']) 
-        : null,
-      updatedAt: json['updated_at'] != null 
-        ? DateTime.parse(json['updated_at']) 
-        : null,
+      userName: json['user_name'],
+      totalHarga: json['total_harga'] == null
+          ? null
+          : double.tryParse(json['total_harga'].toString()),
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'])
+          : null,
+      updatedAt: json['updated_at'] != null
+          ? DateTime.parse(json['updated_at'])
+          : null,
     );
   }
 
@@ -58,6 +66,8 @@ class Payment {
       'verified_at': verifiedAt?.toIso8601String(),
       'verified_by': verifiedBy,
       'catatan': catatan,
+      'user_name': userName,
+      'total_harga': totalHarga,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
     };

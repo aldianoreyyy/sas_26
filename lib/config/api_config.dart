@@ -18,7 +18,7 @@ class ApiConfig {
   static const String equipment = '$baseUrl/equipment';
   static const String categories = '$baseUrl/categories';
   static const String rentals = '$baseUrl/rentals';
-  static const String rentalDetails = '$baseUrl/rental-details';
+  static const String rentalDetails = '$rentals/details';
   static const String payments = '$baseUrl/payments';
   static const String returns = '$baseUrl/returns';
   

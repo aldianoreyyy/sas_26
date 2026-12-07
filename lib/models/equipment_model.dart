@@ -1,3 +1,5 @@
+import '../config/api_config.dart';
+
 class Equipment {
   final int id;
   final String namaAlat;
@@ -30,6 +32,10 @@ class Equipment {
     // If it's HTTP URL, return as is
     if (gambar.startsWith('http')) {
       return gambar;
+    }
+
+    if (gambar.startsWith('/uploads/')) {
+      return '${ApiConfig.baseUrl.replaceFirst(RegExp(r'/api/?$'), '')}$gambar';
     }
 
     // If it's already assets path, return as is

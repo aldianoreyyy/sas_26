@@ -2,7 +2,7 @@ import '../config/api_config.dart';
 import '../models/equipment_model.dart';
 import '../models/category_model.dart';
 import 'api_service.dart';
-import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 
 class EquipmentService {
   final ApiService _apiService = ApiService();
@@ -77,7 +77,7 @@ class EquipmentService {
     required double hargaSewa,
     required int stok,
     required int kategoriId,
-    File? gambar,
+    XFile? gambar,
   }) async {
     try {
       if (gambar != null) {
@@ -128,7 +128,7 @@ class EquipmentService {
     required double hargaSewa,
     required int stok,
     required int kategoriId,
-    File? gambar,
+    XFile? gambar,
   }) async {
     try {
       if (gambar != null) {

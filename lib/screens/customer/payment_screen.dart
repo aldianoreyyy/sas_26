@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -19,7 +19,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
   final PaymentService _paymentService = PaymentService();
   final ImagePicker _picker = ImagePicker();
 
-  File? _buktiPembayaran;
+  XFile? _buktiPembayaran;
+  Uint8List? _buktiPembayaranBytes;
   String _metodePembayaran = 'Transfer Bank';
   bool _isLoading = false;
 
@@ -33,8 +34,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
       );
 
       if (image != null && mounted) {
+        final imageBytes = await image.readAsBytes();
+        if (!mounted) return;
         setState(() {
-          _buktiPembayaran = File(image.path);
+          _buktiPembayaran = image;
+          _buktiPembayaranBytes = imageBytes;
         });
       }
     } catch (e) {
@@ -295,8 +299,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
               child: _buktiPembayaran != null
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: Image.file(
-                        _buktiPembayaran!,
+                      child: Image.memory(
+                        _buktiPembayaranBytes!,
                         fit: BoxFit.cover,
                       ),
                     )

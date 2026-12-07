@@ -6,6 +6,28 @@ import { successResponse, errorResponse } from '../utils/responseHandler';
 import { registerSchema, loginSchema } from '../schemas/authSchemas';
 import { AuthRequest } from '../types';
 import { RowDataPacket } from 'mysql2';
+import { getTableColumns } from '../utils/databaseSchema';
+
+const getUserProfileSelect = (columns: Set<string>) => {
+  const fields = ['id', 'nama', 'email', 'role'];
+  const phoneColumn = columns.has('no_hp')
+    ? 'no_hp'
+    : columns.has('no_telepon')
+      ? 'no_telepon'
+      : null;
+
+  if (phoneColumn) {
+    fields.push(`${phoneColumn} AS no_hp`);
+  }
+  if (columns.has('alamat')) {
+    fields.push('alamat');
+  }
+  if (columns.has('created_at')) {
+    fields.push('created_at');
+  }
+
+  return fields.join(', ');
+};
 
 // Register
 export const register = async (req: Request, res: Response) => {
@@ -26,17 +48,33 @@ export const register = async (req: Request, res: Response) => {
     // Hash password
     const hashedPassword = await bcrypt.hash(validatedData.password, 10);
 
-    // Insert user (role otomatis customer)
-    const [result] = await pool.query(
-      `INSERT INTO users (nama, email, password, no_hp, alamat, role) 
-       VALUES (?, ?, ?, ?, ?, 'customer')`,
-      [
-        validatedData.nama,
-        validatedData.email,
-        hashedPassword,
-        validatedData.no_hp,
-        validatedData.alamat || null,
-      ]
+    // Older hosted databases may not yet have optional profile columns.
+    const availableColumns = await getTableColumns('users');
+    const insertFields: Array<{ column: string; value: string | null }> = [
+      { column: 'nama', value: validatedData.nama },
+      { column: 'email', value: validatedData.email },
+      { column: 'password', value: hashedPassword },
+    ];
+
+    const phoneColumn = availableColumns.has('no_hp')
+      ? 'no_hp'
+      : availableColumns.has('no_telepon')
+        ? 'no_telepon'
+        : null;
+    if (phoneColumn) {
+      insertFields.push({ column: phoneColumn, value: validatedData.no_hp });
+    }
+    if (availableColumns.has('alamat')) {
+      insertFields.push({
+        column: 'alamat',
+        value: validatedData.alamat || null,
+      });
+    }
+
+    await pool.query(
+      `INSERT INTO users (${insertFields.map(({ column }) => column).join(', ')})
+       VALUES (${insertFields.map(() => '?').join(', ')})`,
+      insertFields.map(({ value }) => value)
     );
 
     return successResponse(
@@ -94,6 +132,9 @@ export const login = async (req: Request, res: Response) => {
 
     // Response (tanpa password)
     const { password, ...userWithoutPassword } = user;
+    if (!userWithoutPassword.no_hp && userWithoutPassword.no_telepon) {
+      userWithoutPassword.no_hp = userWithoutPassword.no_telepon;
+    }
 
     return successResponse(res, 'Login berhasil', {
       token,
@@ -116,8 +157,9 @@ export const me = async (req: AuthRequest, res: Response) => {
     }
 
     // Get user data from database
+    const userColumns = await getTableColumns('users');
     const [users] = await pool.query<RowDataPacket[]>(
-      'SELECT id, nama, email, no_hp, alamat, role, created_at FROM users WHERE id = ?',
+      `SELECT ${getUserProfileSelect(userColumns)} FROM users WHERE id = ?`,
       [req.user.id]
     );
 
@@ -146,15 +188,30 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
       return errorResponse(res, 'Nama dan nomor telepon wajib diisi', null, 400);
     }
 
-    // Update user data
+    const userColumns = await getTableColumns('users');
+    const updates: Array<{ column: string; value: string | null }> = [
+      { column: 'nama', value: nama },
+    ];
+    const phoneColumn = userColumns.has('no_hp')
+      ? 'no_hp'
+      : userColumns.has('no_telepon')
+        ? 'no_telepon'
+        : null;
+    if (phoneColumn) {
+      updates.push({ column: phoneColumn, value: no_hp });
+    }
+    if (userColumns.has('alamat')) {
+      updates.push({ column: 'alamat', value: alamat || null });
+    }
+
     await pool.query(
-      'UPDATE users SET nama = ?, no_hp = ?, alamat = ? WHERE id = ?',
-      [nama, no_hp, alamat || null, req.user.id]
+      `UPDATE users SET ${updates.map(({ column }) => `${column} = ?`).join(', ')} WHERE id = ?`,
+      [...updates.map(({ value }) => value), req.user.id]
     );
 
     // Get updated user data
     const [users] = await pool.query<RowDataPacket[]>(
-      'SELECT id, nama, email, no_hp, alamat, role, created_at FROM users WHERE id = ?',
+      `SELECT ${getUserProfileSelect(userColumns)} FROM users WHERE id = ?`,
       [req.user.id]
     );
 

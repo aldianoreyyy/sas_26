@@ -8,7 +8,7 @@ export interface User {
   password: string;
   no_hp: string;
   alamat?: string;
-  role: 'admin' | 'customer';
+  role: 'admin' | 'customer' | 'user';
   created_at: Date;
   updated_at: Date;
 }
@@ -16,7 +16,7 @@ export interface User {
 export interface UserPayload {
   id: number;
   email: string;
-  role: 'admin' | 'customer';
+  role: 'admin' | 'customer' | 'user';
 }
 
 // Custom Request dengan user

@@ -9,6 +9,7 @@ import {
   deleteEquipment,
 } from '../controllers/equipmentController';
 import { authenticate, authorizeAdmin } from '../middleware/authMiddleware';
+import { uploadImage } from '../middleware/uploadMiddleware';
 
 const router = Router();
 
@@ -19,8 +20,8 @@ router.get('/category/:categoryId', getEquipmentByCategory);
 router.get('/:id', getEquipmentById);
 
 // Admin only routes
-router.post('/', authenticate, authorizeAdmin, createEquipment);
-router.put('/:id', authenticate, authorizeAdmin, updateEquipment);
+router.post('/', authenticate, authorizeAdmin, uploadImage.single('gambar'), createEquipment);
+router.put('/:id', authenticate, authorizeAdmin, uploadImage.single('gambar'), updateEquipment);
 router.delete('/:id', authenticate, authorizeAdmin, deleteEquipment);
 
 export default router;

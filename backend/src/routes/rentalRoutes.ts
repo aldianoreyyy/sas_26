@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getUserRentals,
+  getRentalDetails,
   getRentalById,
   createRental,
   getAllRentals,
@@ -12,8 +13,10 @@ const router = Router();
 
 // Customer routes
 router.get('/user', authenticate, getUserRentals);
+router.get('/details', authenticate, getRentalDetails);
 router.get('/:id', authenticate, getRentalById);
 router.post('/', authenticate, createRental);
+router.put('/:id/status', authenticate, updateRentalStatus);
 
 // Admin routes
 router.get('/', authenticate, authorizeAdmin, getAllRentals);

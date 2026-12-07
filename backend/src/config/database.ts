@@ -3,6 +3,8 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+const sslCa = process.env.DB_SSL_CA?.replace(/\\n/g, '\n').trim();
+
 // Database configuration
 const dbConfig = {
   host: process.env.DB_HOST || 'localhost',
@@ -13,6 +15,14 @@ const dbConfig = {
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  ...(sslCa
+    ? {
+        ssl: {
+          ca: sslCa,
+          rejectUnauthorized: true,
+        },
+      }
+    : {}),
 };
 
 // Create connection pool

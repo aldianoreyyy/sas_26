@@ -81,7 +81,9 @@ class RentalService {
   // Get rental details
   Future<List<RentalDetail>> getRentalDetails(int rentalId) async {
     try {
-      final response = await _apiService.get('${ApiConfig.rentalDetails}?rental_id=$rentalId');
+      final response = await _apiService.get(
+        '${ApiConfig.rentalDetails}?rental_id=$rentalId',
+      );
       
       if (response['success'] == true && response['data'] != null) {
         final List<dynamic> data = response['data'];
