@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CAMPRENT - Complete Image Mapper</title>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #2D6A4F 0%, #52B788 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #2D6A4F;
+            margin-bottom: 15px;
+            font-size: 36px;
+        }
+        .instruction {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #ffc107;
+            margin: 20px 0;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        .images-grid {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .equipment-list {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .image-card {
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            padding: 10px;
+            background: #fafafa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .image-card:hover {
+            border-color: #2D6A4F;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(45, 106, 79, 0.3);
+        }
+        .image-card.selected {
+            border-color: #FF8A5B;
+            background: #fff5f0;
+            box-shadow: 0 0 20px rgba(255, 138, 91, 0.5);
+        }
+        .image-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        .image-card .label {
+            margin-top: 10px;
+            font-weight: bold;
+            font-size: 11px;
+            color: #2D6A4F;
+            text-align: center;
+            word-break: break-all;
+        }
+        .equipment-item {
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-left: 5px solid #52B788;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .equipment-item:hover {
+            background: #e9ecef;
+            border-left-color: #2D6A4F;
+            transform: translateX(5px);
+        }
+        .equipment-item.mapped {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+        .equipment-id {
+            background: #2D6A4F;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+            min-width: 45px;
+            text-align: center;
+        }
+        .category-header {
+            background: linear-gradient(135deg, #2D6A4F, #52B788);
+            color: white;
+            padding: 15px;
+            margin: 25px 0 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .mapping-display {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px dashed #2D6A4F;
+        }
+        .mapping-item {
+            padding: 8px;
+            margin: 5px 0;
+            background: #f0f8f5;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .btn {
+            background: linear-gradient(135deg, #2D6A4F, #52B788);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(45, 106, 79, 0.4);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .stat-box {
+            flex: 1;
+            background: linear-gradient(135deg, #FF8A5B, #D4A373);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-box .number {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .stat-box .label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏕️ CAMPRENT - Complete Image Mapper</h1>
+        <div class="instruction">
+            <strong>📌 CARA PAKAI:</strong><br>
+            1. <strong>Klik gambar di kiri</strong> untuk select<br>
+            2. <strong>Klik equipment di kanan</strong> untuk assign<br>
+            3. Lanjut sampai semua equipment punya gambar<br>
+            4. Klik <strong>"Generate Mapping Script"</strong><br>
+            5. Copy script dan kasih ke saya!
+        </div>
+        <div class="stats">
+            <div class="stat-box">
+                <div class="number" id="totalImages">37</div>
+                <div class="label">Total Gambar</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="mappedCount">0</div>
+                <div class="label">Equipment Mapped</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="remainingCount">29</div>
+                <div class="label">Remaining</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="images-grid">
+            <h2 style="color: #2D6A4F; margin-bottom: 15px;">📸 Semua Gambar (Klik untuk select)</h2>
+            <div class="grid" id="imagesGrid"></div>
+        </div>
+
+        <div class="equipment-list">
+            <h2 style="color: #2D6A4F; margin-bottom: 15px;">📦 Equipment (Klik setelah select gambar)</h2>
+            <div id="equipmentList"></div>
+            
+            <button class="btn" onclick="generateScript()">🚀 Generate Mapping Script</button>
+            
+            <div class="mapping-display">
+                <strong>Current Mapping:</strong>
+                <div id="mappingPreview" style="max-height: 300px; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const images = [
+            'image.png', 'image copy.png', 'image copy 2.png', 'image copy 3.png',
+            'image copy 4.png', 'image copy 5.png', 'image copy 6.png', 'image copy 7.png',
+            'image copy 8.png', 'image copy 9.png', 'image copy 10.png', 'image copy 11.png',
+            'image copy 12.png', 'image copy 13.png', 'image copy 14.png', 'image copy 15.png',
+            'image copy 16.png', 'image copy 17.png', 'image copy 18.png', 'image copy 19.png',
+            'image copy 20.png', 'image copy 21.png', 'image copy 22.png',
+            'Cuplikan layar 2026-12-07 011747.png', 'Cuplikan layar 2026-12-07 011859.png',
+            'Cuplikan layar 2026-12-07 011958.png', 'Cuplikan layar 2026-12-07 012121.png',
+            'Cuplikan layar 2026-12-07 012204.png', 'Cuplikan layar 2026-12-07 012252.png',
+            'Cuplikan layar 2026-12-07 012323.png'
+        ];
+
+        const equipment = [
+            { id: 1, name: 'Tenda Dome 2 Orang Consina', file: 'tenda_dome.jpg', cat: 'Tenda' },
+            { id: 2, name: 'Tenda Tunnel 4 Orang', file: 'tenda_tunnel.jpg', cat: 'Tenda' },
+            { id: 3, name: 'Tenda Ultralight 1 Orang', file: 'tenda_ultralight.jpg', cat: 'Tenda' },
+            { id: 4, name: 'Tenda Family 6 Orang', file: 'tenda_family.jpg', cat: 'Tenda' },
+            { id: 20, name: 'Tenda Hexagonal 3 Orang', file: 'tenda_hexagonal.jpg', cat: 'Tenda' },
+            { id: 21, name: 'Tenda Pop-up 2 Orang', file: 'tenda_popup.jpg', cat: 'Tenda' },
+            { id: 5, name: 'Sleeping Bag Mummy -5°C', file: 'sleeping_bag_mummy.jpg', cat: 'Sleeping Bag' },
+            { id: 6, name: 'Sleeping Bag Rectangular', file: 'sleeping_bag_rectangular.jpg', cat: 'Sleeping Bag' },
+            { id: 7, name: 'Sleeping Bag Double', file: 'sleeping_bag_double.jpg', cat: 'Sleeping Bag' },
+            { id: 22, name: 'Sleeping Bag Kids Karakter', file: 'sleeping_bag_kids.jpg', cat: 'Sleeping Bag' },
+            { id: 23, name: 'Sleeping Bag Extreme -15°C', file: 'sleeping_bag_extreme.jpg', cat: 'Sleeping Bag' },
+            { id: 8, name: 'Kompor Gas Portable', file: 'kompor_gas.jpg', cat: 'Alat Masak' },
+            { id: 9, name: 'Cooking Set 4 Orang', file: 'cooking_set.jpg', cat: 'Alat Masak' },
+            { id: 10, name: 'Kompor Alcohol Burner', file: 'kompor_alcohol.jpg', cat: 'Alat Masak' },
+            { id: 11, name: 'Dutch Oven Cast Iron', file: 'dutch_oven.jpg', cat: 'Alat Masak' },
+            { id: 24, name: 'Portable Grill BBQ', file: 'grill_bbq.jpg', cat: 'Alat Masak' },
+            { id: 25, name: 'French Press Coffee Maker', file: 'french_press.jpg', cat: 'Alat Masak' },
+            { id: 12, name: 'Headlamp LED Rechargeable', file: 'headlamp.jpg', cat: 'Penerangan' },
+            { id: 13, name: 'Lantern LED Camping', file: 'lantern.jpg', cat: 'Penerangan' },
+            { id: 14, name: 'Senter Tactical LED', file: 'senter.jpg', cat: 'Penerangan' },
+            { id: 15, name: 'String Light Solar', file: 'string_light.jpg', cat: 'Penerangan' },
+            { id: 26, name: 'Power Bank Solar Charger', file: 'powerbank_solar.jpg', cat: 'Penerangan' },
+            { id: 27, name: 'Emergency Flare LED', file: 'emergency_flare.jpg', cat: 'Penerangan' },
+            { id: 16, name: 'Carrier 60L Deuter', file: 'carrier_60l.jpg', cat: 'Carrier' },
+            { id: 17, name: 'Carrier 80L Expedition', file: 'carrier_80l.jpg', cat: 'Carrier' },
+            { id: 18, name: 'Daypack 25L', file: 'daypack.jpg', cat: 'Carrier' },
+            { id: 19, name: 'Carrier Ultralight 45L', file: 'carrier_ultralight.jpg', cat: 'Carrier' },
+            { id: 28, name: 'Carrier Women 55L', file: 'carrier_women.jpg', cat: 'Carrier' },
+            { id: 29, name: 'Carrier Toddler 35L + Child Seat', file: 'carrier_toddler.jpg', cat: 'Carrier' }
+        ];
+
+        let selectedImage = null;
+        let mapping = {};
+
+        // Render images
+        const grid = document.getElementById('imagesGrid');
+        images.forEach((img, idx) => {
+            const card = document.createElement('div');
+            card.className = 'image-card';
+            card.onclick = () => selectImage(img, card);
+            card.innerHTML = `
+                <img src="/api/preview/${encodeURIComponent(img)}" alt="${img}">
+                <div class="label">#${idx + 1}: ${img.substring(0, 20)}...</div>
+            `;
+            grid.appendChild(card);
+        });
+
+        // Render equipment
+        const list = document.getElementById('equipmentList');
+        let currentCat = '';
+        equipment.forEach(eq => {
+            if (eq.cat !== currentCat) {
+                const header = document.createElement('div');
+                header.className = 'category-header';
+                header.textContent = eq.cat;
+                list.appendChild(header);
+                currentCat = eq.cat;
+            }
+            
+            const item = document.createElement('div');
+            item.className = 'equipment-item';
+            item.id = `eq-${eq.id}`;
+            item.onclick = () => assignImage(eq);
+            item.innerHTML = `
+                <span class="equipment-id">${eq.id}</span>
+                <span>${eq.name}</span>
+            `;
+            list.appendChild(item);
+        });
+
+        function selectImage(img, card) {
+            document.querySelectorAll('.image-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedImage = img;
+        }
+
+        function assignImage(eq) {
+            if (!selectedImage) {
+                alert('Pilih gambar dulu!');
+                return;
+            }
+            
+            mapping[eq.id] = { equipment: eq, image: selectedImage };
+            document.getElementById(`eq-${eq.id}`).classList.add('mapped');
+            
+            updateStats();
+            updatePreview();
+        }
+
+        function updateStats() {
+            document.getElementById('mappedCount').textContent = Object.keys(mapping).length;
+            document.getElementById('remainingCount').textContent = 29 - Object.keys(mapping).length;
+        }
+
+        function updatePreview() {
+            const preview = document.getElementById('mappingPreview');
+            preview.innerHTML = '';
+            Object.values(mapping).forEach(m => {
+                const div = document.createElement('div');
+                div.className = 'mapping-item';
+                div.textContent = `ID ${m.equipment.id}: ${m.equipment.name} ← ${m.image}`;
+                preview.appendChild(div);
+            });
+        }
+
+        function generateScript() {
+            if (Object.keys(mapping).length < 29) {
+                if (!confirm(`Baru ${Object.keys(mapping).length}/29 equipment. Lanjut generate?`)) return;
+            }
+
+            let script = '# MAPPING SCRIPT - Generated from Image Mapper\\n\\n';
+            script += 'Remove-Item "backend/assets/images/equipment/*" -Force\\n\\n';
+            
+            Object.values(mapping).forEach(m => {
+                script += `Copy-Item "assets/images/${m.image}" "backend/assets/images/equipment/${m.equipment.file}"\\n`;
+            });
+
+            script += '\\nWrite-Host "Mapping complete: ' + Object.keys(mapping).length + ' files"';
+
+            const blob = new Blob([script], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'image-mapping.ps1';
+            a.click();
+
+            alert('Script downloaded! Jalankan script ini atau copy paste ke PowerShell');
+        }
+    </script>
+</body>
+</html>

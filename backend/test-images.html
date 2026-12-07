@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Images</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .image-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .image-card { border: 1px solid #ddd; padding: 10px; border-radius: 8px; }
+        .image-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 4px; }
+        .image-card h4 { margin: 10px 0 5px; font-size: 14px; }
+        .image-card p { margin: 0; font-size: 12px; color: #666; }
+        .status { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; }
+        .status.ok { background: #4CAF50; color: white; }
+        .status.error { background: #f44336; color: white; }
+    </style>
+</head>
+<body>
+    <h1>🖼️ Equipment Images Test</h1>
+    <p>Testing local images from backend:</p>
+    <div class="image-grid" id="imageGrid"></div>
+
+    <script>
+        const images = [
+            { id: 1, name: 'Tenda Dome', file: 'tenda_dome.jpg' },
+            { id: 20, name: 'Tenda Hexagonal', file: 'tenda_hexagonal.jpg' },
+            { id: 21, name: 'Tenda Pop-up', file: 'tenda_popup.jpg' },
+            { id: 22, name: 'Sleeping Bag Kids', file: 'sleeping_bag_kids.jpg' },
+            { id: 23, name: 'Sleeping Bag Extreme', file: 'sleeping_bag_extreme.jpg' },
+            { id: 24, name: 'Grill BBQ', file: 'grill_bbq.jpg' },
+            { id: 25, name: 'French Press', file: 'french_press.jpg' }
+        ];
+
+        const grid = document.getElementById('imageGrid');
+
+        images.forEach(img => {
+            const card = document.createElement('div');
+            card.className = 'image-card';
+            
+            const image = document.createElement('img');
+            const imageUrl = `http://localhost:3000/api/image/${img.file}`;
+            image.src = imageUrl;
+            
+            image.onload = () => {
+                const status = card.querySelector('.status');
+                status.className = 'status ok';
+                status.textContent = 'OK';
+            };
+            
+            image.onerror = () => {
+                const status = card.querySelector('.status');
+                status.className = 'status error';
+                status.textContent = 'ERROR';
+                image.src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect fill="%23ddd" width="200" height="200"/><text x="50%" y="50%" fill="%23999" text-anchor="middle" dy=".3em">No Image</text></svg>';
+            };
+            
+            card.innerHTML = `
+                <img src="${imageUrl}">
+                <h4>${img.name}</h4>
+                <p>ID: ${img.id} | <span class="status">Loading...</span></p>
+                <p style="font-size: 10px; color: #999; word-break: break-all;">${img.file}</p>
+            `;
+            
+            grid.appendChild(card);
+        });
+    </script>
+</body>
+</html>

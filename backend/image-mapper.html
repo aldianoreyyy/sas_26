@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Mapper - Mapping Equipment Images</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #2D6A4F;
+            border-bottom: 3px solid #52B788;
+            padding-bottom: 10px;
+        }
+        .instruction {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .source-images, .equipment-list {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .source-image {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .source-image img {
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        .source-image h3 {
+            margin: 10px 0 5px;
+            color: #2D6A4F;
+        }
+        .source-image p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        .equipment-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-left: 4px solid #52B788;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .equipment-item:hover {
+            background: #e9ecef;
+        }
+        .equipment-id {
+            background: #2D6A4F;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            min-width: 40px;
+            text-align: center;
+        }
+        .category-header {
+            background: #2D6A4F;
+            color: white;
+            padding: 10px;
+            margin: 20px 0 10px;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .current-mapping {
+            font-size: 12px;
+            color: #666;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        .example-box {
+            background: #d1ecf1;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #17a2b8;
+            margin: 20px 0;
+        }
+        .example-box pre {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🖼️ Image Mapper - Tentukan Gambar untuk Equipment</h1>
+    
+    <div class="instruction">
+        <strong>📌 INSTRUKSI:</strong><br>
+        Lihat gambar di sebelah kiri dan equipment list di sebelah kanan.<br>
+        Kasih tahu saya mapping yang BENAR, contoh:<br>
+        <code>Gambar 1 (Tenda Orange) → ID 1 (Tenda Dome)</code>
+    </div>
+
+    <div class="container">
+        <!-- SOURCE IMAGES -->
+        <div class="source-images">
+            <h2>📸 Gambar yang Kamu Upload (7 gambar)</h2>
+            
+            <div class="source-image">
+                <h3>Gambar 1</h3>
+                <img src="http://localhost:3000/api/image/tenda_dome.jpg" alt="Image 1">
+                <p><strong>File:</strong> 011747.png</p>
+                <p><strong>Deskripsi:</strong> Camping site dengan tenda (orange/abu)</p>
+                <div class="current-mapping">Currently used for: Tenda Dome, Tunnel, Hexagonal, dll</div>
+            </div>
+
+            <div class="source-image">
+                <h3>Gambar 2</h3>
+                <img src="http://localhost:3000/api/image/tenda_popup.jpg" alt="Image 2">
+                <p><strong>File:</strong> 011859.png</p>
+                <p><strong>Deskripsi:</strong> Malam hari dengan bintang, tenda</p>
+                <div class="current-mapping">Currently used for: Tenda Pop-up, Headlamp, Lantern, dll</div>
+            </div>
+
+            <div class="source-image">
+                <h3>Gambar 3</h3>
+                <img src="http://localhost:3000/api/image/tenda_ultralight.jpg" alt="Image 3">
+                <p><strong>File:</strong> 011958.png</p>
+                <p><strong>Deskripsi:</strong> Camping site (mirip gambar 1)</p>
+                <div class="current-mapping">Currently used for: Tenda Ultralight, Family, dll</div>
+            </div>
+
+            <div class="source-image">
+                <h3>Gambar 4</h3>
+                <img src="http://localhost:3000/api/image/sleeping_bag_kids.jpg" alt="Image 4">
+                <p><strong>File:</strong> 012121.png</p>
+                <p><strong>Deskripsi:</strong> Sleeping bag karakter (anjing putih)</p>
+                <div class="current-mapping">Currently used for: Sleeping Bag Kids</div>
+            </div>
+
+            <div class="source-image">
+                <h3>Gambar 5</h3>
+                <img src="http://localhost:3000/api/image/french_press.jpg" alt="Image 5">
+                <p><strong>File:</strong> 012204.png</p>
+                <p><strong>Deskripsi:</strong> French press / coffee maker</p>
+                <div class="current-mapping">Currently used for: French Press, Cooking Set, Dutch Oven</div>
+            </div>
+
+            <div class="source-image">
+                <h3>Gambar 6</h3>
+                <img src="http://localhost:3000/api/image/grill_bbq.jpg" alt="Image 6">
+                <p><strong>File:</strong> 012252.png</p>
+                <p><strong>Deskripsi:</strong> Grill BBQ merah</p>
+                <div class="current-mapping">Currently used for: Grill BBQ, Kompor Gas, Kompor Alcohol</div>
+            </div>
+
+            <div class="source-image">
+                <h3>Gambar 7</h3>
+                <img src="http://localhost:3000/api/image/sleeping_bag_extreme.jpg" alt="Image 7">
+                <p><strong>File:</strong> 012323.png</p>
+                <p><strong>Deskripsi:</strong> Air terjun / adventure</p>
+                <div class="current-mapping">Currently used for: Sleeping Extreme, Carrier, Emergency Flare</div>
+            </div>
+        </div>
+
+        <!-- EQUIPMENT LIST -->
+        <div class="equipment-list">
+            <h2>📦 Equipment List (29 items)</h2>
+            
+            <div class="category-header">🏕️ TENDA (6 items)</div>
+            <div class="equipment-item">
+                <span class="equipment-id">1</span>
+                <span>Tenda Dome 2 Orang Consina</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">2</span>
+                <span>Tenda Tunnel 4 Orang</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">3</span>
+                <span>Tenda Ultralight 1 Orang</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">4</span>
+                <span>Tenda Family 6 Orang</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">20</span>
+                <span>Tenda Hexagonal 3 Orang</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">21</span>
+                <span>Tenda Pop-up 2 Orang</span>
+            </div>
+
+            <div class="category-header">🛏️ SLEEPING BAG (5 items)</div>
+            <div class="equipment-item">
+                <span class="equipment-id">5</span>
+                <span>Sleeping Bag Mummy -5°C</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">6</span>
+                <span>Sleeping Bag Rectangular</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">7</span>
+                <span>Sleeping Bag Double</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">22</span>
+                <span>Sleeping Bag Kids Karakter</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">23</span>
+                <span>Sleeping Bag Extreme -15°C</span>
+            </div>
+
+            <div class="category-header">🍳 ALAT MASAK (6 items)</div>
+            <div class="equipment-item">
+                <span class="equipment-id">8</span>
+                <span>Kompor Gas Portable</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">9</span>
+                <span>Cooking Set 4 Orang</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">10</span>
+                <span>Kompor Alcohol Burner</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">11</span>
+                <span>Dutch Oven Cast Iron</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">24</span>
+                <span>Portable Grill BBQ</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">25</span>
+                <span>French Press Coffee Maker</span>
+            </div>
+
+            <div class="category-header">💡 PENERANGAN (6 items)</div>
+            <div class="equipment-item">
+                <span class="equipment-id">12</span>
+                <span>Headlamp LED Rechargeable</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">13</span>
+                <span>Lantern LED Camping</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">14</span>
+                <span>Senter Tactical LED</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">15</span>
+                <span>String Light Solar</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">26</span>
+                <span>Power Bank Solar Charger</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">27</span>
+                <span>Emergency Flare LED</span>
+            </div>
+
+            <div class="category-header">🎒 CARRIER (6 items)</div>
+            <div class="equipment-item">
+                <span class="equipment-id">16</span>
+                <span>Carrier 60L Deuter</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">17</span>
+                <span>Carrier 80L Expedition</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">18</span>
+                <span>Daypack 25L</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">19</span>
+                <span>Carrier Ultralight 45L</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">28</span>
+                <span>Carrier Women 55L</span>
+            </div>
+            <div class="equipment-item">
+                <span class="equipment-id">29</span>
+                <span>Carrier Toddler 35L + Child Seat</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="example-box">
+        <strong>📝 Contoh Mapping yang Benar:</strong>
+        <pre>
+Gambar 1 (Tenda Orange) → ID 1
+Gambar 2 (Malam Bintang) → ID 21
+Gambar 3 (Tenda Biru) → ID 20
+Gambar 4 (Sleeping Bag Kids) → ID 22
+Gambar 5 (French Press) → ID 25
+Gambar 6 (Grill BBQ) → ID 24
+Gambar 7 (Air Terjun) → ID 23
+
+Untuk yang lain (ID 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,26,27,28,29):
+Pakai gambar yang paling mirip/sesuai tema
+        </pre>
+        <p><strong>Kirim mapping seperti format di atas, atau screenshot dengan label!</strong></p>
+    </div>
+</body>
+</html>
