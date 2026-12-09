@@ -1,4 +1,3 @@
-import 'package:image_picker/image_picker.dart';
 import '../config/api_config.dart';
 import '../models/payment_model.dart';
 import 'api_service.dart';
@@ -10,26 +9,23 @@ class PaymentService {
   Future<Payment> createPayment({
     required int rentalId,
     required String metodePembayaran,
-    required XFile buktiPembayaran,
   }) async {
     try {
-      final response = await _apiService.postMultipart(
+      final response = await _apiService.post(
         ApiConfig.payments,
         {
           'rental_id': rentalId.toString(),
           'metode_pembayaran': metodePembayaran,
         },
-        buktiPembayaran,
-        fileField: 'bukti_pembayaran',
       );
       
       if (response['success'] == true && response['data'] != null) {
         return Payment.fromJson(response['data']);
       }
       
-      throw Exception('Gagal upload bukti pembayaran');
+      throw Exception('Gagal mengirim pembayaran');
     } catch (e) {
-      throw Exception('Gagal upload bukti pembayaran: $e');
+      throw Exception('Gagal mengirim pembayaran: $e');
     }
   }
 

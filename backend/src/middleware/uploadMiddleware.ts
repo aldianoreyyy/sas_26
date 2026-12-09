@@ -18,21 +18,8 @@ const storage = multer.diskStorage({
 });
 
 export const uploadImage = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (req, file, callback) => {
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp'];
-    const extension = path.extname(file.originalname).toLowerCase();
-    if (
-      !allowedExtensions.includes(extension) ||
-      (!allowedTypes.includes(file.mimetype) &&
-        file.mimetype !== 'application/octet-stream')
-    ) {
-      callback(new Error('Format gambar harus JPEG, PNG, atau WebP'));
-      return;
-    }
-
-    callback(null, true);
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // maksimal 5MB
   },
 });

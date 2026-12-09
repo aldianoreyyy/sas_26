@@ -4,7 +4,7 @@ class ApiConfig {
   // Untuk Android Emulator: gunakan 10.0.2.2
   // Untuk Physical Device: gunakan IP komputer (cek dengan ipconfig)
   
-  static const String baseUrl = 'http://localhost:3000/api';
+  static const String baseUrl = 'https://sas-26.vercel.app/api';
   
   // Alternative URLs (uncomment sesuai kebutuhan)
   // static const String baseUrl = 'http://10.0.2.2:3000/api'; // Android Emulator

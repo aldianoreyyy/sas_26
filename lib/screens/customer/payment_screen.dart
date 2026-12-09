@@ -1,6 +1,4 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import '../../models/rental_model.dart';
 import '../../services/payment_service.dart';
@@ -17,50 +15,12 @@ class PaymentScreen extends StatefulWidget {
 
 class _PaymentScreenState extends State<PaymentScreen> {
   final PaymentService _paymentService = PaymentService();
-  final ImagePicker _picker = ImagePicker();
 
-  XFile? _buktiPembayaran;
-  Uint8List? _buktiPembayaranBytes;
   String _metodePembayaran = 'Transfer Bank';
   bool _isLoading = false;
 
-  Future<void> _pickImage() async {
-    try {
-      final XFile? image = await _picker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1024,
-        maxHeight: 1024,
-        imageQuality: 85,
-      );
-
-      if (image != null && mounted) {
-        final imageBytes = await image.readAsBytes();
-        if (!mounted) return;
-        setState(() {
-          _buktiPembayaran = image;
-          _buktiPembayaranBytes = imageBytes;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
-      }
-    }
-  }
-
   Future<void> _submitPayment() async {
     if (_isLoading) return;
-
-    if (_buktiPembayaran == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Pilih bukti pembayaran terlebih dahulu'),
-        ),
-      );
-      return;
-    }
 
     setState(() => _isLoading = true);
 
@@ -68,13 +28,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
       await _paymentService.createPayment(
         rentalId: widget.rental.id,
         metodePembayaran: _metodePembayaran,
-        buktiPembayaran: _buktiPembayaran!,
       );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Bukti pembayaran berhasil diupload!'),
+            content: Text('Pembayaran dikirim dan menunggu verifikasi.'),
           ),
         );
         Navigator.pop(context);
@@ -278,51 +237,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
           ),
           const SizedBox(height: 24),
 
-          // Upload Proof Section
-          const Text(
-            'Bukti Pembayaran',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
-          ),
-          const SizedBox(height: 8),
-          InkWell(
-            onTap: _isLoading ? null : _pickImage,
-            child: Container(
-              height: 200,
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey),
-                borderRadius: BorderRadius.circular(8),
-                color: Colors.grey[100],
-              ),
-              child: _buktiPembayaran != null
-                  ? ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.memory(
-                        _buktiPembayaranBytes!,
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                  : const Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.cloud_upload,
-                          size: 48,
-                          color: Colors.grey,
-                        ),
-                        SizedBox(height: 8),
-                        Text('Tap untuk pilih gambar'),
-                      ],
-                    ),
-            ),
-          ),
           const SizedBox(height: 32),
 
           // Submit Button
           CustomButton(
-            text: 'Kirim Bukti Pembayaran',
+            text: 'Konfirmasi Pembayaran',
             onPressed: () => _submitPayment(),
             isLoading: _isLoading,
           ),

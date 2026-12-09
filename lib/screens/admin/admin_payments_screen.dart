@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../config/api_config.dart';
 import '../../models/payment_model.dart';
-import '../../services/api_service.dart';
 import '../../services/payment_service.dart';
 
 class AdminPaymentsScreen extends StatefulWidget {
@@ -15,7 +13,6 @@ class AdminPaymentsScreen extends StatefulWidget {
 
 class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
   final PaymentService _service = PaymentService();
-  final ApiService _apiService = ApiService();
   List<Payment> _payments = [];
   bool _isLoading = true;
   String? _error;
@@ -100,39 +97,6 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
       }
     }
     note.dispose();
-  }
-
-  Future<void> _showProof(Payment payment) async {
-    final token = await _apiService.getToken();
-    if (!mounted) return;
-    final url = '${ApiConfig.payments}/${payment.id}/proof';
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Bukti pembayaran #${payment.id}'),
-        content: SizedBox(
-          width: 520,
-          height: 480,
-          child: Image.network(
-            url,
-            headers: token == null ? null : {'Authorization': 'Bearer $token'},
-            fit: BoxFit.contain,
-            loadingBuilder: (context, child, progress) {
-              if (progress == null) return child;
-              return const Center(child: CircularProgressIndicator());
-            },
-            errorBuilder: (_, __, ___) =>
-                const Center(child: Text('Bukti pembayaran tidak tersedia.')),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Tutup'),
-          ),
-        ],
-      ),
-    );
   }
 
   void _showMessage(String message) {
@@ -242,13 +206,6 @@ class _AdminPaymentsScreenState extends State<AdminPaymentsScreen> {
                                   spacing: 8,
                                   runSpacing: 8,
                                   children: [
-                                    OutlinedButton.icon(
-                                      onPressed: () => _showProof(payment),
-                                      icon: const Icon(
-                                        Icons.receipt_long_outlined,
-                                      ),
-                                      label: const Text('Lihat bukti'),
-                                    ),
                                     if (pending) ...[
                                       OutlinedButton.icon(
                                         onPressed: () =>

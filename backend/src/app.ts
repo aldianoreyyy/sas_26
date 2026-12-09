@@ -3,7 +3,6 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { testConnection } from './config/database';
-import { getKatalog } from './controllers/equipmentController';
 import authRoutes from './routes/authRoutes';
 import equipmentRoutes from './routes/equipmentRoutes';
 import categoryRoutes from './routes/categoryRoutes';
@@ -105,7 +104,7 @@ app.use('/api/rentals', rentalRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/users', adminUserRoutes);
 app.use('/api/returns', returnRoutes);
-app.get('/api/katalog', getKatalog);
+
 // 404 Handler
 app.use((req: Request, res: Response) => {
   res.status(404).json({
